@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="DELETE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-26 21:09:03</sys_created_on>
+        <sys_id>ad44f621973057108fc2938de053af13</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1109661_ai_inc_0_assist_suggestion.x_1109661_ai_inc_0.x_ai_assist.user</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_security_acl display_value="x_1109661_ai_inc_0_assist_suggestion">ad44b621973057108fc2938de053aff5</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_ad44f621973057108fc2938de053af13</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-26 21:09:03</sys_updated_on>
+        <sys_user_role display_value="x_1109661_ai_inc_0.x_ai_assist.user" name="x_1109661_ai_inc_0.x_ai_assist.user">41607aed97bc17108fc2938de053af8f</sys_user_role>
+    </sys_security_acl_role>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</application>
+        <file_path/>
+        <instance_id>893f33693bfb4390baf6048aa4e45a90</instance_id>
+        <instance_name>dev452424</instance_name>
+        <name>sys_security_acl_role_ad44f621973057108fc2938de053af13</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_class_name>sys_security_acl_role</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-26 21:09:03</sys_created_on><sys_id>ad44f621973057108fc2938de053af13</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x_1109661_ai_inc_0_assist_suggestion.x_1109661_ai_inc_0.x_ai_assist.user</sys_name><sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package><sys_policy/><sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope><sys_security_acl display_value="x_1109661_ai_inc_0_assist_suggestion">ad44b621973057108fc2938de053aff5</sys_security_acl><sys_update_name>sys_security_acl_role_ad44f621973057108fc2938de053af13</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-26 21:09:03</sys_updated_on><sys_user_role display_value="x_1109661_ai_inc_0.x_ai_assist.user" name="x_1109661_ai_inc_0.x_ai_assist.user">41607aed97bc17108fc2938de053af8f</sys_user_role></sys_security_acl_role></record_update>]]></payload>
+        <payload_hash>-288289706</payload_hash>
+        <record_name>x_1109661_ai_inc_0_assist_suggestion.x_1109661_ai_inc_0.x_ai_assist.user</record_name>
+        <reverted_from/>
+        <source>b4307ead97bc17108fc2938de053af55</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-26 21:09:03</sys_created_on>
+        <sys_id>ed44f621973057108fc2938de053af79</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a219b0c0f80000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-26 21:09:03</sys_updated_on>
+        <type>Access Roles</type>
+        <update_guid>ad44f621e4305710e962df2f6b329f78</update_guid>
+        <update_guid_history>ad44f621e4305710e962df2f6b329f78:-288289706</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="x_1109661_ai_inc_0_assist_suggestion.x_1109661_ai_inc_0.x_ai_assist.user">05068b3d97b05b108fc2938de053af2b</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 17:05:03</sys_created_on>
+        <sys_db_object display_value="" name="sys_security_acl_role">sys_security_acl_role</sys_db_object>
+        <sys_id>97c93dd04ba34569b0233aec437efdc1</sys_id>
+        <sys_metadata>ad44f621973057108fc2938de053af13</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1109661_ai_inc_0_assist_suggestion.x_1109661_ai_inc_0.x_ai_assist.user</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_parent display_value="x_1109661_ai_inc_0_assist_suggestion">ad44b621973057108fc2938de053aff5</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_scope_delete display_value="">667d9ebaab49466caaf319906887cf79</sys_scope_delete>
+        <sys_update_name>sys_security_acl_role_ad44f621973057108fc2938de053af13</sys_update_name>
+        <sys_update_version display_value="sys_security_acl_role_ad44f621973057108fc2938de053af13">ed44f621973057108fc2938de053af79</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 17:05:03</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

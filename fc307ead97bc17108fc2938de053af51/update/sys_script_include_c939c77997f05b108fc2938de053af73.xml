@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.ProviderClient</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ProviderClient</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ProviderClient = Class.create();
+ProviderClient.prototype = {
+    initialize: function (providerGr) {
+        this.p = providerGr;
+    },
+
+    // Sends the prompt to one provider; retries 429/5xx; never throws
+    call: function (prompt) {
+        var name = (this.p.getValue('name') || '').toLowerCase();
+        var start = new Date().getTime();
+        var maxTries = 3, waitMs = [0, 2000, 5000];
+        var last = null;
+        for (var attempt = 0; attempt < maxTries; attempt++) {
+            if (waitMs[attempt]) this._wait(waitMs[attempt]);
+            last = this._send(name, prompt, start);
+            last.attempts = attempt + 1;
+            if (last.ok || !this._retryable(last.status)) return last;
+        }
+        return last;
+    },
+
+    _send: function (name, prompt, start) {
+        try {
+            var rm = new sn_ws.RESTMessageV2(this.p.getValue('rest_message'), 'chat');
+            rm.setStringParameterNoEscape('api_key', this.p.api_key.getDecryptedValue());
+            rm.setStringParameterNoEscape('model', this.p.getValue('model')); // used in Gemini URL; ignored elsewhere
+            rm.setStringParameterNoEscape('body', JSON.stringify(this._body(name, prompt)));
+            var timeoutMs = parseInt(this.p.getValue('timeout_ms') || '30000', 10);
+            rm.setHttpTimeout(timeoutMs);
+
+            // Local models (e.g. Ollama on a laptop) are reached through a MID Server
+            var mid = this.p.isValidField('mid_server') ? this.p.getValue('mid_server') : '';
+            if (mid) rm.setMIDServer(mid);
+
+            var resp = rm.execute();
+            if (mid) resp.waitForResponse(Math.ceil(timeoutMs / 1000));
+            var status = resp.getStatusCode();
+            var latency = new Date().getTime() - start;
+
+            if (status < 200 || status >= 300) {
+                // The body holds the provider's real reason (quota, overload, bad model...)
+                return { ok: false, status: status, latencyMs: latency,
+                         error: 'HTTP ' + status + ': ' + (resp.getBody() || resp.getErrorMessage() || '').substring(0, 2000) };
+            }
+            return this._extract(name, JSON.parse(resp.getBody()), status, latency);
+        } catch (e) {
+            return { ok: false, status: 0, latencyMs: new Date().getTime() - start, error: String(e) };
+        }
+    },
+
+    // 429 = rate limit, 5xx = provider overloaded/down
+    _retryable: function (status) {
+        return status == 429 || status == 500 || status == 502 || status == 503 || status == 504;
+    },
+
+    // gs.sleep is not available in scoped apps; short wait inside an async script action
+    _wait: function (ms) {
+        var end = new Date().getTime() + ms;
+        while (new Date().getTime() < end) { /* wait */ }
+    },
+
+    _body: function (name, pr) {
+        var model = this.p.getValue('model');
+
+        if (name == 'anthropic') {
+            return {
+                model: model,
+                max_tokens: 2000,
+                system: pr.system,
+                messages: [{ role: 'user', content: pr.user }]
+            };
+        }
+
+        if (name == 'gemini') {
+            return {
+                systemInstruction: { parts: [{ text: pr.system }] },
+                contents: [{ role: 'user', parts: [{ text: pr.user }] }],
+                generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 }
+            };
+        }
+
+        if (name == 'ollama') {
+            // Ollama's OpenAI-compatible endpoint (/v1/chat/completions)
+            return {
+                model: model,
+                max_tokens: 2000,
+                temperature: 0.2,
+                stream: false,
+                response_format: { type: 'json_object' },
+                messages: [
+                    { role: 'system', content: pr.system },
+                    { role: 'user', content: pr.user }
+                ]
+            };
+        }
+
+        // OpenAI (default)
+        return {
+            model: model,
+            max_completion_tokens: 2000,
+            response_format: { type: 'json_object' },
+            messages: [
+                { role: 'system', content: pr.system },
+                { role: 'user', content: pr.user }
+            ]
+        };
+    },
+
+    _extract: function (name, j, status, latency) {
+        var r = { ok: true, status: status, latencyMs: latency, inputTokens: 0, outputTokens: 0, stopReason: '' };
+        try {
+            if (name == 'anthropic') {
+                // Join every text block; skip thinking or other block types
+                r.text = (j.content || []).filter(function (b) { return b.type == 'text'; })
+                    .map(function (b) { return b.text; }).join('');
+                r.inputTokens = j.usage.input_tokens;
+                r.outputTokens = j.usage.output_tokens;
+                r.stopReason = j.stop_reason;
+            } else if (name == 'gemini') {
+                var c = (j.candidates || [])[0] || {};
+                r.text = ((c.content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
+                var u = j.usageMetadata || {};
+                r.inputTokens = u.promptTokenCount || 0;
+                r.outputTokens = u.candidatesTokenCount || 0;
+                r.stopReason = c.finishReason;
+            } else {
+                var ch = (j.choices || [])[0] || {};
+                r.text = (ch.message || {}).content || '';
+                r.inputTokens = j.usage.prompt_tokens;
+                r.outputTokens = j.usage.completion_tokens;
+                r.stopReason = ch.finish_reason;
+            }
+            var cut = { max_tokens: 1, MAX_TOKENS: 1, length: 1 };
+            if (!r.text) {
+                r.ok = false;
+                r.error = 'Empty answer (stop reason: ' + r.stopReason + '). Raw: ' + JSON.stringify(j).substring(0, 3000);
+                r.text = JSON.stringify(j);
+            } else if (cut[r.stopReason]) {
+                r.error = 'Answer cut off at token limit (stop reason: ' + r.stopReason + ')';
+            }
+        } catch (e) {
+            r.ok = false;
+            r.error = 'Unexpected response shape: ' + e;
+            r.text = JSON.stringify(j);
+        }
+        return r;
+    },
+
+    type: 'ProviderClient'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 17:20:47</sys_created_on>
+        <sys_id>c939c77997f05b108fc2938de053af73</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>ProviderClient</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_c939c77997f05b108fc2938de053af73</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 02:52:19</sys_updated_on>
+    </sys_script_include>
+</record_update>

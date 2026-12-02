@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="1844f221973057108fc2938de053afa6" label="Assist Suggestion" max_length="40" name="x_1109661_ai_inc_0_assist_suggestion" type="collection">
+        <element label="Confidence" max_length="38" name="confidence" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Latency Ms" max_length="40" name="latency_ms" type="integer"/>
+        <element label="Accepted" max_length="40" name="accepted" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="Subcategory" max_length="40" name="subcategory" type="string"/>
+        <element label="Valid Category" max_length="40" name="valid_category" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="Output Tokens" max_length="40" name="output_tokens" type="integer"/>
+        <element attributes="edge_encryption_enabled=true" label="Category" max_length="40" name="category" type="string"/>
+        <element attributes="edge_encryption_enabled=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Raw Response" max_length="10000" name="raw_response" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Resolution Steps" max_length="4000" name="resolution_steps" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Input Tokens" max_length="40" name="input_tokens" type="integer"/>
+        <element label="Provider" max_length="32" name="provider" reference="x_1109661_ai_inc_0_assist_provider" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Error" max_length="4000" name="error" type="string"/>
+        <element label="Request" max_length="32" name="request" reference="x_1109661_ai_inc_0_assist_request" type="reference"/>
+        <element label="Parse OK" max_length="40" name="parse_ok" type="boolean"/>
+        <index name="index">
+            <element name="provider"/>
+        </index>
+        <index name="index2">
+            <element name="request"/>
+        </index>
+    </element>
+</database>

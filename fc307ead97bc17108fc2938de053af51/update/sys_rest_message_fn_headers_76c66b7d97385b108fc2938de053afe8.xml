@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers">
+    <sys_rest_message_fn_headers action="INSERT_OR_UPDATE">
+        <name>Authorization</name>
+        <rest_message_function display_value="chat">23b62b3d97b85b108fc2938de053af80</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_headers</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 19:29:26</sys_created_on>
+        <sys_id>76c66b7d97385b108fc2938de053afe8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Authorization</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_rest_message_fn_headers_76c66b7d97385b108fc2938de053afe8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 19:29:26</sys_updated_on>
+        <value>Bearer ${api_key}</value>
+    </sys_rest_message_fn_headers>
+</record_update>

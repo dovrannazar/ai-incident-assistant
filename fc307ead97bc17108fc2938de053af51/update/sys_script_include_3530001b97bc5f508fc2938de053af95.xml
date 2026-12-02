@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.DriftMonitor</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>DriftMonitor</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var DriftMonitor = Class.create();
+DriftMonitor.prototype = {
+    initialize: function () {
+        this.P = 'x_1109661_ai_inc_0';
+        this.T_PROVIDER = this.P + '_assist_provider';
+        this.T_SUGGESTION = this.P + '_assist_suggestion';
+        this.T_QUALITY = this.P + '_assist_quality';
+        this.T_DRIFT = this.P + '_assist_drift';
+    },
+
+    // Scheduled job entry point: one snapshot per provider for the `days` days ending at endGdt.
+    // Without endGdt the period ends at the next local midnight, so re-runs update the same rows.
+    run: function (days, endGdt) {
+        days = days || 7;
+        var end = endGdt ? new GlideDateTime(endGdt) : this._nextMidnight();
+        var start = new GlideDateTime(end);
+        start.addDaysUTC(-days);
+
+        // 1. Measure every provider first
+        var snaps = [];
+        var prov = new GlideRecord(this.T_PROVIDER);
+        prov.orderBy('name');
+        prov.query();
+        while (prov.next()) snaps.push(this._snapshot(prov.getUniqueValue(), prov.getValue('name'), start, end));
+
+        // 2. Cross-provider check: if every comparable provider lost accuracy together,
+        //    the cause is the data or the ground truth, not one provider's model
+        var comparable = snaps.filter(function (x) { return x.accComparable; });
+        var dropped = comparable.filter(function (x) { return x.accDrop; });
+        var shared = comparable.length >= 2 && dropped.length == comparable.length;
+        snaps.forEach(function (x) {
+            if (shared && x.accDrop) {
+                x.reasons = x.reasons.filter(function (r) { return r.indexOf('accuracy') !== 0; });
+                x.reasons.unshift('shared accuracy drop across all providers - check data/ground truth, not provider drift');
+                x.drift = x.reasons.length > 1;   // still drift if confidence/latency also moved on its own
+            }
+        });
+
+        // 3. Save
+        for (var i = 0; i < snaps.length; i++) {
+            var snap = snaps[i];
+            this._save(snap.pid, start, end, snap);
+            gs.info('DriftMonitor: ' + snap.provider + ' ' + start.getValue() + ' -> ' + end.getValue() +
+                    ' | accuracy=' + snap.accuracy + ' (n=' + snap.scored + ')' +
+                    ' | confidence=' + snap.avgConfidence + ' | latency=' + snap.avgLatency +
+                    (snap.reasons.length ? ' | ' + (snap.drift ? 'DRIFT: ' : 'NOTE: ') + snap.reasons.join('; ') : ''));
+        }
+        return snaps;
+    },
+
+    // Builds a history from existing data, oldest period first, e.g. backfill(5, 1) = last 5 days, one snapshot per day.
+    backfill: function (count, days) {
+        days = days || 7;
+        var now = this._nextMidnight();
+        for (var i = count - 1; i >= 0; i--) {
+            var end = new GlideDateTime(now);
+            end.addDaysUTC(-i * days);
+            this.run(days, end);
+        }
+    },
+
+    _snapshot: function (pid, name, start, end) {
+        var snap = { pid: pid, provider: name, suggestions: 0, scored: 0, accuracy: null,
+                     avgConfidence: null, avgLatency: null, drift: false, reasons: [],
+                     accComparable: false, accDrop: false };
+
+        // Confidence and latency: every suggestion this provider made in the period
+        var s = new GlideRecord(this.T_SUGGESTION);
+        s.addQuery('provider', pid);
+        s.addQuery('sys_created_on', '>=', start.getValue());
+        s.addQuery('sys_created_on', '<', end.getValue());
+        s.query();
+        var ok = 0, confSum = 0, latSum = 0;
+        while (s.next()) {
+            snap.suggestions++;
+            latSum += parseInt(s.getValue('latency_ms') || '0', 10);
+            if (this._bool(s.getValue('parse_ok'))) {
+                ok++;
+                confSum += parseFloat(s.getValue('confidence')) || 0;
+            }
+        }
+        if (ok) snap.avgConfidence = this._round(confSum / ok);
+        if (snap.suggestions) snap.avgLatency = Math.round(latSum / snap.suggestions);
+
+        // Accuracy: only suggestions whose incident has been resolved (category_match filled in)
+        var q = new GlideRecord(this.T_QUALITY);
+        q.addQuery('suggestion.provider', pid);
+        q.addQuery('suggestion.sys_created_on', '>=', start.getValue());
+        q.addQuery('suggestion.sys_created_on', '<', end.getValue());
+        q.addNotNullQuery('category_match');
+        q.query();
+        var correct = 0;
+        while (q.next()) {
+            snap.scored++;
+            if (this._bool(q.getValue('category_match'))) correct++;
+        }
+        if (snap.scored) snap.accuracy = this._round(correct / snap.scored);
+
+        this._compare(pid, start, snap);
+        return snap;
+    },
+
+    // Drift = a clear drop against the provider's previous snapshot
+    _compare: function (pid, start, snap) {
+        var thr = parseFloat(gs.getProperty(this.P + '.assist.drift_threshold', '0.10'));
+        var minN = parseInt(gs.getProperty(this.P + '.assist.drift_min_samples', '5'), 10);
+
+        var prev = new GlideRecord(this.T_DRIFT);
+        prev.addQuery('provider', pid);
+        prev.addQuery('period_end', '<=', start.getValue());
+        prev.orderByDesc('period_end');
+        prev.setLimit(1);
+        prev.query();
+        if (!prev.next()) return;   // first snapshot: nothing to compare with
+
+        var pAcc = prev.getValue('accuracy'), pConf = prev.getValue('avg_confidence'), pLat = prev.getValue('avg_latency');
+        var pN = parseInt(prev.getValue('sample_size') || '0', 10);
+
+        if (snap.accuracy !== null && pAcc !== null && pAcc !== '' && snap.scored >= minN && pN >= minN) {
+            snap.accComparable = true;
+            if (parseFloat(pAcc) - snap.accuracy > thr) {
+                snap.accDrop = true;
+                snap.reasons.push('accuracy ' + this._round(parseFloat(pAcc)) + ' -> ' + snap.accuracy);
+            }
+        }
+        if (snap.avgConfidence !== null && pConf !== null && pConf !== '' && snap.suggestions >= minN &&
+            parseFloat(pConf) - snap.avgConfidence > thr) {
+            snap.reasons.push('confidence ' + this._round(parseFloat(pConf)) + ' -> ' + snap.avgConfidence);
+        }
+        if (snap.avgLatency !== null && pLat && snap.suggestions >= minN && snap.avgLatency > 2 * parseFloat(pLat)) {
+            snap.reasons.push('latency ' + Math.round(parseFloat(pLat)) + ' ms -> ' + snap.avgLatency + ' ms');
+        }
+        snap.drift = snap.reasons.length > 0;
+    },
+
+    // One row per provider and period; re-running the same period updates it instead of duplicating
+    _save: function (pid, start, end, snap) {
+        var d = new GlideRecord(this.T_DRIFT);
+        d.addQuery('provider', pid);
+        d.addQuery('period_start', start.getValue());
+        d.addQuery('period_end', end.getValue());
+        d.query();
+        var isNew = !d.next();
+        if (isNew) {
+            d.initialize();
+            d.provider = pid;
+            d.period_start = start;
+            d.period_end = end;
+        }
+        d.sample_size = snap.scored;
+        d.setValue('accuracy', snap.accuracy === null ? '' : snap.accuracy);
+        d.setValue('avg_confidence', snap.avgConfidence === null ? '' : snap.avgConfidence);
+        d.setValue('avg_latency', snap.avgLatency === null ? '' : snap.avgLatency);
+        d.drift_flag = snap.drift;
+        if (d.isValidField('drift_reason')) d.drift_reason = snap.reasons.join('; ').substring(0, 255);
+        if (isNew) d.insert(); else d.update();
+    },
+
+    // Next local midnight (instance/user time zone), so periods match calendar days as people read them
+    _nextMidnight: function () {
+        var now = new GlideDateTime();
+        var m = new GlideDateTime();
+        m.setDisplayValueInternal(now.getLocalDate().getValue() + ' 00:00:00');
+        m.addDaysLocalTime(1);
+        return m;
+    },
+
+    _bool: function (v) {
+        return v === true || v == '1' || v == 'true';
+    },
+
+    _round: function (v) {
+        return Math.round(v * 1000) / 1000;
+    },
+
+    type: 'DriftMonitor'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 18:32:08</sys_created_on>
+        <sys_id>3530001b97bc5f508fc2938de053af95</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>DriftMonitor</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_3530001b97bc5f508fc2938de053af95</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 18:44:53</sys_updated_on>
+    </sys_script_include>
+</record_update>

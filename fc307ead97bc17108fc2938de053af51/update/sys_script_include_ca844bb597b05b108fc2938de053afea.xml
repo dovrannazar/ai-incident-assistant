@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.PromptBuilder</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>PromptBuilder</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var PromptBuilder = Class.create();
+PromptBuilder.prototype = {
+    initialize: function () {},
+
+    // Builds the same prompt for every provider (fair comparison)
+    build: function (inc, similar) {
+        var system = [
+            'You are an IT service desk triage assistant.',
+            'You receive a NEW incident and SIMILAR RESOLVED incidents from the same company, with their work notes and resolutions.',
+            'Use the similar incidents as evidence: prefer categories and fixes that worked before, but use your own judgement when the history looks mislabeled or does not fit.',
+            'Pick category and subcategory ONLY from the ALLOWED list. Leave subcategory empty if none fits.',
+            'resolution_steps: 2-6 short, concrete steps for the agent, most likely fix first.',
+            'confidence: 0 to 1. Use below 0.5 when there are no relevant similar incidents or the description is vague.',
+            'Respond with JSON only, exactly this shape:',
+            '{"category":"","subcategory":"","resolution_steps":[""],"confidence":0.0,"reasoning":"","similar_used":[""]}',
+            'similar_used: incident numbers you relied on.'
+        ].join('\n');
+
+        var user =
+            '=== NEW INCIDENT ===\n' +
+            'Short description: ' + inc.getValue('short_description') + '\n' +
+            'Description: ' + this._clip(inc.getValue('description'), 1000) + '\n' +
+            'CI: ' + (inc.getDisplayValue('cmdb_ci') || '-') + '\n' +
+            'Assignment group: ' + (inc.getDisplayValue('assignment_group') || '-') + '\n\n' +
+            '=== ALLOWED CATEGORIES -> SUBCATEGORIES ===\n' +
+            this._formatChoices(this.getChoices()) + '\n\n' +
+            '=== SIMILAR RESOLVED INCIDENTS (' + similar.length + ') ===\n' +
+            (similar.length ? similar.map(this._formatIncident, this).join('\n\n') : 'None found.');
+
+        return { system: system, user: user };
+    },
+
+    // Compact, readable block per similar incident (cheaper than raw JSON/XML)
+    _formatIncident: function (s, i) {
+        var lines = [
+            '[' + (i + 1) + '] ' + s.number + '  |  ' + (s.category || '-') + ' / ' + (s.subcategory || '-'),
+            'Short description: ' + s.short_description
+        ];
+        if (s.work_notes && s.work_notes.length) {
+            lines.push('Work notes:');
+            s.work_notes.forEach(function (n) { lines.push('  - ' + n); });
+        }
+        lines.push('Resolution: ' + (s.close_notes || '-'));
+        return lines.join('\n');
+    },
+
+    _formatChoices: function (choices) {
+        var out = [];
+        for (var cat in choices) {
+            out.push(cat + ': ' + (choices[cat].length ? choices[cat].join(', ') : '(no subcategories)'));
+        }
+        return out.join('\n');
+    },
+
+    _clip: function (t, n) {
+        t = t || '';
+        return t.length > n ? t.substring(0, n) + '...' : t;
+    },
+
+    // { category: [subcategory, ...], ... } from the incident choice lists
+    getChoices: function () {
+        var out = {};
+        var c = new GlideRecord('sys_choice');
+        c.addQuery('name', 'incident');
+        c.addQuery('element', 'IN', 'category,subcategory');
+        c.addQuery('inactive', false);
+        c.query();
+        while (c.next()) {
+            if (c.getValue('element') == 'category') {
+                out[c.getValue('value')] = out[c.getValue('value')] || [];
+            } else {
+                var dep = c.getValue('dependent_value');
+                if (!dep) continue;
+                out[dep] = out[dep] || [];
+                if (out[dep].indexOf(c.getValue('value')) == -1) out[dep].push(c.getValue('value'));
+            }
+        }
+        return out;
+    },
+
+    type: 'PromptBuilder'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 16:59:33</sys_created_on>
+        <sys_id>ca844bb597b05b108fc2938de053afea</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>PromptBuilder</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_ca844bb597b05b108fc2938de053afea</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 16:33:57</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.SimilarIncidentFinder</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>SimilarIncidentFinder</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var SimilarIncidentFinder = Class.create();
+SimilarIncidentFinder.prototype = {
+    initialize: function () {},
+
+    // Returns the top k resolved/closed incidents most similar to inc
+    find: function (inc, k) {
+        var words = this._keywords(inc.getValue('short_description'));
+        if (!words.length) return [];
+
+        var days = parseInt(gs.getProperty('x_1109661_ai_inc_0.assist.lookback_days', '365'), 10);
+
+        var gr = new GlideRecord('incident');
+        gr.addQuery('state', 'IN', '6,7'); // resolved, closed
+        gr.addQuery('sys_id', '!=', inc.getUniqueValue());
+        gr.addQuery('sys_created_on', '>=', gs.daysAgoStart(days));
+        // Only filter on fields that are filled in: an empty CI must not match every incident without a CI
+        var ci = inc.getValue('cmdb_ci'), grp = inc.getValue('assignment_group');
+        if (ci && grp) {
+            var q = gr.addQuery('cmdb_ci', ci);
+            q.addOrCondition('assignment_group', grp);
+        } else if (ci) {
+            gr.addQuery('cmdb_ci', ci);
+        } else if (grp) {
+            gr.addQuery('assignment_group', grp);
+        }
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(200);
+        gr.query();
+
+        var scored = [];
+        while (gr.next()) {
+            var text = gr.getValue('short_description') + ' ' + (gr.getValue('description') || '');
+            var s = this._overlap(words, this._keywords(text));
+            if (s > 0) {
+                scored.push({
+                    score: s,
+                    number: gr.getValue('number'),
+                    sys_id: gr.getUniqueValue(),
+                    short_description: gr.getValue('short_description'),
+                    category: gr.getValue('category'),
+                    subcategory: gr.getValue('subcategory'),
+                    close_notes: (gr.getValue('close_notes') || '').substring(0, 500)
+                });
+            }
+        }
+        scored.sort(function (a, b) { return b.score - a.score; });
+        var top = scored.slice(0, k);
+
+        // Work notes only for the final top k (keeps queries and tokens low)
+        if (gs.getProperty('x_1109661_ai_inc_0.assist.include_work_notes', 'true') == 'true') {
+            var self = this;
+            top.forEach(function (s) { s.work_notes = self._workNotes(s.sys_id); });
+        }
+        return top;
+    },
+
+    // Last N work notes, oldest first, each trimmed to 300 chars
+    _workNotes: function (incSysId) {
+        var max = parseInt(gs.getProperty('x_1109661_ai_inc_0.assist.max_notes', '3'), 10);
+        var notes = [];
+        var j = new GlideRecord('sys_journal_field');
+        j.addQuery('name', 'incident');
+        j.addQuery('element', 'work_notes');
+        j.addQuery('element_id', incSysId);
+        j.orderByDesc('sys_created_on');
+        j.setLimit(max);
+        j.query();
+        while (j.next()) {
+            notes.push((j.getValue('value') || '').replace(/\s+/g, ' ').substring(0, 300));
+        }
+        return notes.reverse();
+    },
+
+    _keywords: function (t) {
+        var stop = { the: 1, a: 1, an: 1, is: 1, to: 1, of: 1, and: 1, in: 1, on: 1, for: 1,
+                     not: 1, my: 1, i: 1, can: 1, cannot: 1, with: 1, after: 1, from: 1,
+                     keeps: 1, every: 1, minutes: 1, since: 1, working: 1, when: 1, this: 1, that: 1,
+                     have: 1, has: 1, all: 1, any: 1, still: 1, getting: 1, please: 1, help: 1, issue: 1, today: 1 };
+        return (t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+            .filter(function (w) { return w.length > 2 && !stop[w]; });
+    },
+
+    _overlap: function (a, b) {
+        var set = {};
+        b.forEach(function (w) { set[w] = 1; });
+        return a.filter(function (w) { return set[w]; }).length;
+    },
+
+    type: 'SimilarIncidentFinder'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 16:58:17</sys_created_on>
+        <sys_id>39d38ff197b05b108fc2938de053affc</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>SimilarIncidentFinder</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_39d38ff197b05b108fc2938de053affc</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 18:11:27</sys_updated_on>
+    </sys_script_include>
+</record_update>

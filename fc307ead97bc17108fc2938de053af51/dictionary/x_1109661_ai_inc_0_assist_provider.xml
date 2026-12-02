@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="d871fae197fc17108fc2938de053af5f" label="Assist Provider" max_length="40" name="x_1109661_ai_inc_0_assist_provider" type="collection">
+        <element label="Timeout ms" max_length="40" name="timeout_ms" type="integer"/>
+        <element label="Cost Per 1K Tokens" max_length="40" name="cost_per_1k_tokens" type="currency"/>
+        <element attributes="edge_encryption_enabled=true" label="Mid Server" max_length="40" name="mid_server" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Name" max_length="40" name="name" type="string"/>
+        <element attributes="edge_encryption_enabled=true,no_data_replicate=true,is_fallback_module_encrypted=true" label="Api Key" max_length="255" name="api_key" type="password2"/>
+        <element label="Active" max_length="40" name="active" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="Rest Message" max_length="255" name="rest_message" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Model" max_length="40" name="model" type="string"/>
+    </element>
+</database>

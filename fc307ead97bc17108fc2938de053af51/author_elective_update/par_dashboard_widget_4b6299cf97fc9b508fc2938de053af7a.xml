@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget">
+    <par_dashboard_widget action="DELETE">
+        <canvas display_value="">7159098b977c9b508fc2938de053af14</canvas>
+        <component display_value="Vertical bar">23051643b7e03010097cb81cde11a910</component>
+        <component_props>{"configVersion":"23.0.0-ci-SNAPSHOT","chartVariation":"stacked","yAxisPosition":"bottom","yAxisShowGrid":true,"xAxisWrapLabels":false,"xAxisMaxLabelSize":100,"showClosestSeriesOnHover":true,"xAxisTruncationType":"end","yAxisStyle":"clean","showLegend":true,"showLegendValue":false,"legendPosition":"bottom","legendHorizontalAlignment":"center","legendExpandToFit":false,"showDataLabels":false,"dataLabelPosition":"middle","showStackedValues":"none","showOverlappingLabels":false,"showPercentageOfTotalInTooltip":true,"yAxisHidden":false,"xAxisHidden":false,"colorConfig":{"type":"default"},"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Assist Suggestion","sourceType":"table","tableOrViewName":"x_1109661_ai_inc_0_assist_suggestion","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","dataCategories":["trend","group","simple"]}],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headerTitle":"Avg Latency (ms)","headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"metrics":[{"dataSource":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","id":"ZEdGaWJHVjRYekV4TURrMk5qRmZZV2xmYVc1alh6QmZZWE56YVhOMFgzTjFaMmRsYzNScGIyNHhOemsyTVRBeU16UXdOalV5MTc5NjEwMjM0MzIyMw==","aggregateFunction":"AVG","numberFormat":{"customFormat":false},"axisId":"primary","aggregateField":"latency_ms"}],"groupBy":[{"groupBy":[{"dataSource":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","groupByField":"provider","isRange":false,"isChoice":false,"isPaBucket":false}],"maxNumberOfGroups":10,"numberOfGroupsBasedOn":"NO_OF_GROUP_BASED_ON_PER_METRIC","showOthers":false,"disableRanges":false}],"filterPerMetric":[],"sortBy":"value","sortByOrder":"desc","trendBy":null,"showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"componentId":"ljioip6u","emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","refreshFrequency":null,"hideDevSettings":false,"configPropModifiers":{},"filterConfigurations":"@state.parFilters","showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":"previous","useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{}}</component_props>
+        <h>12</h>
+        <name/>
+        <required_translations>[{"message":"Assist Suggestion","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"Avg Latency (ms)","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"No data available.","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"There are no scores available for the selected criteria. Contact your admin for more info.","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"}]</required_translations>
+        <stored_component/>
+        <sys_class_name>par_dashboard_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 05:52:25</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>4b6299cf97fc9b508fc2938de053af7a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>par_dashboard_widget_4b6299cf97fc9b508fc2938de053af7a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 05:52:25</sys_updated_on>
+        <visualization/>
+        <w>14</w>
+        <widget_props>{"filterPerMetric":[],"refreshFrequency":null,"headerTitle":"Avg Latency (ms)"}</widget_props>
+        <x>34</x>
+        <y>0</y>
+    </par_dashboard_widget>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</application>
+        <file_path/>
+        <instance_id>893f33693bfb4390baf6048aa4e45a90</instance_id>
+        <instance_name>dev452424</instance_name>
+        <name>par_dashboard_widget_4b6299cf97fc9b508fc2938de053af7a</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_widget"><par_dashboard_widget action="INSERT_OR_UPDATE"><canvas display_value="">7159098b977c9b508fc2938de053af14</canvas><component display_value="Vertical bar">23051643b7e03010097cb81cde11a910</component><component_props>{"configVersion":"23.0.0-ci-SNAPSHOT","chartVariation":"stacked","yAxisPosition":"bottom","yAxisShowGrid":true,"xAxisWrapLabels":false,"xAxisMaxLabelSize":100,"showClosestSeriesOnHover":true,"xAxisTruncationType":"end","yAxisStyle":"clean","showLegend":true,"showLegendValue":false,"legendPosition":"bottom","legendHorizontalAlignment":"center","legendExpandToFit":false,"showDataLabels":false,"dataLabelPosition":"middle","showStackedValues":"none","showOverlappingLabels":false,"showPercentageOfTotalInTooltip":true,"yAxisHidden":false,"xAxisHidden":false,"colorConfig":{"type":"default"},"newReporting":false,"enableAddZerosAtApi":true,"additionalGroupByConfig":[],"dataSources":[{"isDatabaseView":false,"allowRealTime":true,"label":"Assist Suggestion","sourceType":"table","tableOrViewName":"x_1109661_ai_inc_0_assist_suggestion","preferredVisualizations":["d24d53f60350de7a652caf3188a46ed2"],"id":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","dataCategories":["trend","group","simple"]}],"showHeader":true,"showTotalAggregate":false,"showSubAggregate":false,"showFirstGroupAggregate":false,"showSecondGroupAggregate":false,"hideMatrixAggregate":false,"lineClamp":1,"headerTitleAlignment":"start","wrapTitle":false,"showLoadingIndicator":false,"showHeaderSeparator":false,"contextMenuActions":[],"headerTitle":"Avg Latency (ms)","headingLevel":2,"showBorder":true,"bareBorder":false,"telemetry":null,"showDataPassthrough":false,"showAdditionalGroupBySelector":false,"allowAdditionalGroupByPerMetric":false,"metrics":[{"dataSource":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","id":"ZEdGaWJHVjRYekV4TURrMk5qRmZZV2xmYVc1alh6QmZZWE56YVhOMFgzTjFaMmRsYzNScGIyNHhOemsyTVRBeU16UXdOalV5MTc5NjEwMjM0MzIyMw==","aggregateFunction":"AVG","numberFormat":{"customFormat":false},"axisId":"primary","aggregateField":"latency_ms"}],"groupBy":[{"groupBy":[{"dataSource":"dGFibGV4XzExMDk2NjFfYWlfaW5jXzBfYXNzaXN0X3N1Z2dlc3Rpb24xNzk2MTAyMzQwNjUy","groupByField":"provider","isRange":false,"isChoice":false,"isPaBucket":false}],"maxNumberOfGroups":10,"numberOfGroupsBasedOn":"NO_OF_GROUP_BASED_ON_PER_METRIC","showOthers":false,"disableRanges":false}],"filterPerMetric":[],"sortBy":"value","sortByOrder":"desc","trendBy":null,"showChange":false,"showChangePercentage":false,"showTarget":false,"showForecast":false,"showForecastRange":false,"showTrend":false,"showConfidenceBand":false,"showGapPercentage":false,"showSparkline":false,"showMetricLabel":false,"showThreshold":false,"showComment":false,"followFilters":true,"showFilterIcon":true,"enableRealTimeUpdate":false,"enableDrilldown":true,"enableClickAndStay":false,"showDataTable":false,"enableCustomEmptyState":false,"componentId":"ljioip6u","emptyStateIllustration":"no-data","emptyStateHeading":"No data available.","emptyStateHeadingLevel":3,"emptyStateContent":"There are no scores available for the selected criteria. Contact your admin for more info.","emptyStateAlignment":"vertical-centered","refreshFrequency":null,"hideDevSettings":false,"configPropModifiers":{},"filterConfigurations":"@state.parFilters","showMaximumRange":false,"allowChangeDateRange":false,"showDateRangeByDefault":false,"applyDateRange":false,"numberOfPeriods":3,"showAbsolutePeriod":false,"autoAggregatePeriods":false,"scoreType":null,"showChangeFrom":"previous","useCurrentDateForEnd":false,"period":"M","useDataCache":false,"cacheExpirationTime":0,"showCacheTime":true,"dateFormat":"default","showRefresh":true,"showExportOptions":true,"showFilterAsSeparateSeries":false,"userInfo":"@context.session.user","colors":{}}</component_props><h>12</h><name/><required_translations>[{"message":"Assist Suggestion","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"Avg Latency (ms)","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"No data available.","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"},{"message":"There are no scores available for the selected criteria. Contact your admin for more info.","comment":"","code":"PAR_DASHBOARD.7159098b977c9b508fc2938de053af14.4b6299cf97fc9b508fc2938de053af7a"}]</required_translations><stored_component/><sys_class_name>par_dashboard_widget</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-01 05:52:25</sys_created_on><sys_domain>global</sys_domain><sys_domain_path>/</sys_domain_path><sys_id>4b6299cf97fc9b508fc2938de053af7a</sys_id><sys_mod_count>0</sys_mod_count><sys_name/><sys_overrides/><sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package><sys_policy/><sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope><sys_update_name>par_dashboard_widget_4b6299cf97fc9b508fc2938de053af7a</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-01 05:52:25</sys_updated_on><visualization/><w>14</w><widget_props>{"filterPerMetric":[],"refreshFrequency":null,"headerTitle":"Avg Latency (ms)"}</widget_props><x>34</x><y>0</y></par_dashboard_widget></record_update>]]></payload>
+        <payload_hash>-405210078</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>b4307ead97bc17108fc2938de053af55</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 05:52:25</sys_created_on>
+        <sys_id>836299cf97fc9b508fc2938de053af7e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a23029583a0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 05:52:25</sys_updated_on>
+        <type>PAR Dashboard Widget</type>
+        <update_guid>436299cf44fc9b5054e81208e142827d</update_guid>
+        <update_guid_history>436299cf44fc9b5054e81208e142827d:-405210078</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="">9bc3d1479730db508fc2938de053afe3</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 05:58:27</sys_created_on>
+        <sys_db_object display_value="" name="par_dashboard_widget">par_dashboard_widget</sys_db_object>
+        <sys_id>801f3969ca5b4a10be6b1a7db86dea90</sys_id>
+        <sys_metadata>4b6299cf97fc9b508fc2938de053af7a</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_scope_delete display_value="">667d9ebaab49466caaf319906887cf79</sys_scope_delete>
+        <sys_update_name>par_dashboard_widget_4b6299cf97fc9b508fc2938de053af7a</sys_update_name>
+        <sys_update_version display_value="par_dashboard_widget_4b6299cf97fc9b508fc2938de053af7a">836299cf97fc9b508fc2938de053af7e</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 05:58:27</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

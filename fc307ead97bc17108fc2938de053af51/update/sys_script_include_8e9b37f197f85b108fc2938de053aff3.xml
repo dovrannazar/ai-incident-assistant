@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.QualityScorer</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>QualityScorer</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var QualityScorer = Class.create();
+QualityScorer.prototype = {
+    initialize: function () {},
+
+    // At creation: json_valid, latency_score, overall_score (category match comes later)
+    score: function (sugId) {
+        var sug = new GlideRecord('x_1109661_ai_inc_0_assist_suggestion');
+        if (!sug.get(sugId)) return;
+
+        var jsonOk = this._bool(sug.getValue('parse_ok'));
+        var validCat = this._bool(sug.getValue('valid_category'));
+        var latency = this._latencyScore(parseInt(sug.getValue('latency_ms') || '0', 10));
+
+        var q = new GlideRecord('x_1109661_ai_inc_0_assist_quality');
+        q.initialize();
+        q.suggestion = sugId;
+        q.json_valid = jsonOk;
+        q.latency_score = latency;
+        q.overall_score = this._overall(jsonOk ? 1 : 0, validCat ? 1 : 0, latency);
+        q.insert();
+    },
+
+    // At resolve: compare each provider's suggestion to the category the agent actually used
+    scoreAgainstActual: function (inc) {
+        var sug = new GlideRecord('x_1109661_ai_inc_0_assist_suggestion');
+        sug.addQuery('request.incident', inc.getUniqueValue());
+        sug.query();
+        while (sug.next()) {
+            var catMatch = sug.getValue('category') == inc.getValue('category');
+            var subMatch = catMatch && sug.getValue('subcategory') == inc.getValue('subcategory');
+
+            var q = new GlideRecord('x_1109661_ai_inc_0_assist_quality');
+            if (!q.get('suggestion', sug.getUniqueValue())) continue;
+
+            var jsonOk = this._bool(q.getValue('json_valid'));
+            var latency = parseFloat(q.getValue('latency_score')) || 0;
+
+            q.category_match = catMatch;
+            q.subcategory_match = subMatch;
+            q.overall_score = this._overall(jsonOk ? 1 : 0,
+                                            (catMatch ? 0.6 : 0) + (subMatch ? 0.4 : 0),
+                                            latency);
+            q.update();
+        }
+    },
+
+    // Boolean fields come back as '1'/'0' or 'true'/'false' depending on type
+    _bool: function (v) {
+        return v === true || v == '1' || v == 'true';
+    },
+
+    // 1.0 under 5 s, falling to 0 at 30 s
+    _latencyScore: function (ms) {
+        if (ms <= 5000) return 1;
+        if (ms >= 30000) return 0;
+        return Math.round((1 - (ms - 5000) / 25000) * 100) / 100;
+    },
+
+    // Weighted: correctness 60%, valid JSON 20%, speed 20%
+    _overall: function (json, correctness, latency) {
+        var v = 0.2 * json + 0.6 * correctness + 0.2 * (parseFloat(latency) || 0);
+        return Math.round(v * 100) / 100;
+    },
+
+    type: 'QualityScorer'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 21:01:31</sys_created_on>
+        <sys_id>8e9b37f197f85b108fc2938de053aff3</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>QualityScorer</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_8e9b37f197f85b108fc2938de053aff3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 21:31:39</sys_updated_on>
+    </sys_script_include>
+</record_update>

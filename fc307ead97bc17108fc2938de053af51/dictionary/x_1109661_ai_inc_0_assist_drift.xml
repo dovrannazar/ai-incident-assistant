@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="1d3ef27d97305b108fc2938de053af72" label="Assist Drift" max_length="40" name="x_1109661_ai_inc_0_assist_drift" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Drift Flag" max_length="40" name="drift_flag" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="Period Start" max_length="255" name="period_start" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element label="Provider" max_length="32" name="provider" reference="x_1109661_ai_inc_0_assist_provider" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Avg Latency" max_length="40" name="avg_latency" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Drift Reason" max_length="255" name="drift_reason" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Avg Confidence" max_length="40" name="avg_confidence" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Sample Size" max_length="40" name="sample_size" type="integer"/>
+        <element attributes="edge_encryption_enabled=true" label="Accuracy" max_length="40" name="accuracy" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Period End" max_length="40" name="period_end" type="glide_date_time"/>
+        <index name="index">
+            <element name="provider"/>
+        </index>
+    </element>
+</database>

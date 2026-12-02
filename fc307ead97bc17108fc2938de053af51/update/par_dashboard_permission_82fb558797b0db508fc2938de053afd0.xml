@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="par_dashboard_permission">
+    <par_dashboard_permission action="INSERT_OR_UPDATE">
+        <can_read>true</can_read>
+        <can_share>false</can_share>
+        <can_write>true</can_write>
+        <dashboard display_value="AI Incident Assistant – Provider Comparison">24f70d07977c9b508fc2938de053af0a</dashboard>
+        <group/>
+        <owner>false</owner>
+        <role display_value="x_1109661_ai_inc_0.user" name="x_1109661_ai_inc_0.user">45307ead97bc17108fc2938de053af78</role>
+        <sys_class_name>par_dashboard_permission</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:34:07</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>82fb558797b0db508fc2938de053afd0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>24f70d07977c9b508fc2938de053af0a</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>par_dashboard_permission_82fb558797b0db508fc2938de053afd0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:34:07</sys_updated_on>
+        <user/>
+    </par_dashboard_permission>
+</record_update>

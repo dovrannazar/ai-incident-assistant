@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="fec6baa9973057108fc2938de053af80" label="Assist Quality" max_length="40" name="x_1109661_ai_inc_0_assist_quality" type="collection">
+        <element attributes="edge_encryption_enabled=true" label="Subcategory Match" max_length="40" name="subcategory_match" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" label="JSON Valid" max_length="40" name="json_valid" type="boolean"/>
+        <element attributes="edge_encryption_enabled=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element attributes="edge_encryption_enabled=true" label="Latency Score" max_length="40" name="latency_score" type="decimal"/>
+        <element attributes="edge_encryption_enabled=true" label="Category Match" max_length="40" name="category_match" type="boolean"/>
+        <element label="Suggestion" max_length="32" name="suggestion" reference="x_1109661_ai_inc_0_assist_suggestion" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" label="Overall Score" max_length="40" name="overall_score" type="decimal"/>
+        <index name="index">
+            <element name="suggestion"/>
+        </index>
+    </element>
+</database>

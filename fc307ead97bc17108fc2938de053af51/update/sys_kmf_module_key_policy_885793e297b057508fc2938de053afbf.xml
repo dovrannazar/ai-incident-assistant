@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_kmf_module_key_policy">
+    <sys_kmf_module_key_policy action="INSERT_OR_UPDATE">
+        <crypto_module display_value="sn_mid_infra.mid_infra_crypto_module">5b32efb9174cb210629ed70bad595126</crypto_module>
+        <key_type display_value="Symmetric HMAC key">c8b87724c7003300af4d43c6f0976394</key_type>
+        <last_enforced>2026-11-30 02:16:04</last_enforced>
+        <result>reject</result>
+        <sys_class_name>sys_kmf_module_key_policy</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-30 02:16:04</sys_created_on>
+        <sys_id>885793e297b057508fc2938de053afbf</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_kmf_module_key_policy_885793e297b057508fc2938de053afbf</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 02:16:04</sys_updated_on>
+    </sys_kmf_module_key_policy>
+</record_update>

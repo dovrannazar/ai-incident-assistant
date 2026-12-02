@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="b6d27e6997fc17108fc2938de053afe0" label="Assist Request" max_length="40" name="x_1109661_ai_inc_0_assist_request" type="collection">
+        <element attributes="edge_encryption_enabled=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element label="Similar Incidents" max_length="1024" name="similar_incidents" reference="incident" type="glide_list"/>
+        <element attributes="edge_encryption_enabled=true" label="Finished" max_length="40" name="finished" type="glide_date_time"/>
+        <element label="Incident" max_length="32" name="incident" reference="incident" type="reference"/>
+        <element attributes="edge_encryption_enabled=true" choice="1" label="State" max_length="40" name="state" type="string">
+            <choice>
+                <element inactive_on_update="false" label="Queued" sequence="0" value="queued"/>
+                <element inactive_on_update="false" label="Done" sequence="2" value="done"/>
+                <element inactive_on_update="false" label="Running" sequence="1" value="running"/>
+                <element inactive_on_update="false" label="Error" sequence="3" value="error"/>
+            </choice>
+        </element>
+        <element attributes="edge_encryption_enabled=true" label="Started" max_length="40" name="started" type="glide_date_time"/>
+        <element attributes="edge_encryption_enabled=true" label="Prompt" max_length="95000" name="prompt" type="string"/>
+        <index name="index">
+            <element name="incident"/>
+        </index>
+    </element>
+</database>

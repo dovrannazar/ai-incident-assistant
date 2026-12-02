@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1109661_ai_inc_0.AIOrchestrator</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AIOrchestrator</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AIOrchestrator = Class.create();
+AIOrchestrator.prototype = {
+    initialize: function () {},
+
+    // Entry point, called from the Script Action
+    run: function (inc) {
+        var req = new GlideRecord('x_1109661_ai_inc_0_assist_request');
+        req.initialize();
+        req.incident = inc.getUniqueValue();
+        req.state = 'running';
+        req.started = new GlideDateTime();
+        var reqId = req.insert();
+
+        try {
+            var k = parseInt(gs.getProperty('x_1109661_ai_inc_0.assist.top_k', '8'), 10);
+            var similar = new SimilarIncidentFinder().find(inc, k);
+
+            var pb = new PromptBuilder();
+            var prompt = pb.build(inc, similar);
+            var allowed = pb.getChoices();
+
+            req.similar_incidents = similar.map(function (s) { return s.sys_id; }).join(',');
+            req.prompt = prompt.system + '\n---\n' + prompt.user;
+            req.update();
+
+            var best = null;
+            var all = [];   // every provider's result, for 'all' work note mode
+            var prov = new GlideRecord('x_1109661_ai_inc_0_assist_provider');
+            prov.addActiveQuery();
+            prov.query();
+            while (prov.next()) {
+                // One provider failing must not stop the others
+                try {
+                    var result = this._runProvider(prov, prompt, allowed, reqId);
+                    all.push({ prov: prov.getValue('name'), p: result.parsed });
+                    if (result.parsed.valid_category && (!best || result.parsed.confidence > best.p.confidence)) {
+                        best = { id: result.sugId, prov: prov.getValue('name'), p: result.parsed };
+                    }
+                } catch (pe) {
+                    gs.error('AIOrchestrator: provider ' + prov.getValue('name') + ' failed: ' + pe);
+                }
+            }
+
+            this._writeBack(inc, best, all, similar);
+            req.state = 'done';
+        } catch (e) {
+            req.state = 'error';
+            gs.error('AIOrchestrator: ' + e);
+        }
+        req.finished = new GlideDateTime();
+        req.update();
+    },
+
+    _runProvider: function (prov, prompt, allowed, reqId) {
+        var res = new ProviderClient(prov).call(prompt);
+        var parsed = res.ok
+            ? new ResponseParser().parse(res.text, allowed)
+            : { parse_ok: false, valid_category: false, confidence: 0, error: res.error };
+
+        var sug = new GlideRecord('x_1109661_ai_inc_0_assist_suggestion');
+        sug.initialize();
+        sug.request = reqId;
+        sug.provider = prov.getUniqueValue();
+        sug.latency_ms = res.latencyMs;
+        sug.input_tokens = res.inputTokens || 0;
+        sug.output_tokens = res.outputTokens || 0;
+        sug.raw_response = res.text || '';
+        sug.error = (res.error || parsed.error || '') + (res.attempts > 1 ? ' [attempts: ' + res.attempts + ']' : '');
+        sug.parse_ok = parsed.parse_ok;
+        sug.valid_category = parsed.valid_category;
+        sug.category = parsed.category || '';
+        sug.subcategory = parsed.subcategory || '';
+        sug.resolution_steps = parsed.resolution_steps || '';
+        sug.confidence = parsed.confidence || 0;
+        var sugId = sug.insert();
+
+        new QualityScorer().score(sugId);
+        return { sugId: sugId, parsed: parsed };
+    },
+
+    // Work note: 'best' = one suggestion (production), 'all' = every provider (testing)
+    _writeBack: function (inc, best, all, similar) {
+        var min = parseFloat(gs.getProperty('x_1109661_ai_inc_0.min_confidence', '0.6'));
+        var mode = gs.getProperty('x_1109661_ai_inc_0.assist.worknote_mode', 'best');
+
+        var gr = new GlideRecord('incident');
+        if (!gr.get(inc.getUniqueValue())) return;
+
+        var blocks = [];
+        if (mode == 'all') {
+            var self = this;
+            blocks.push('[AI suggestions - provider comparison]\n' + this._similarBlock(similar));
+            // Best on top, then by confidence (high to low); failed providers last
+            var isBest = function (a) { return !!(best && a.prov == best.prov && a.p.confidence >= min); };
+            var sorted = (all || []).slice().sort(function (x, y) {
+                if (isBest(x) != isBest(y)) return isBest(x) ? -1 : 1;
+                if (!!x.p.parse_ok != !!y.p.parse_ok) return x.p.parse_ok ? -1 : 1;
+                return (y.p.confidence || 0) - (x.p.confidence || 0);
+            });
+            sorted.forEach(function (a) {
+                blocks.push(self._providerBlock(a.prov, a.p, similar, isBest(a)));
+            });
+        } else {
+            if (!best || best.p.confidence < min) return;
+            blocks.push('[AI suggestion]');
+            blocks.push(this._providerBlock(best.prov, best.p, similar, false));
+            blocks.push(this._similarBlock(similar));
+        }
+
+        gr.work_notes = blocks.join('\n\n');
+        gr.update(); // the trigger rule is insert-only, so this won't loop
+    },
+
+    // One provider's answer in the agent-facing format
+    _providerBlock: function (prov, p, similar, isBest) {
+        var lines = ['Source AI: ' + prov + (isBest ? '  (BEST)' : '')];
+        if (!p.parse_ok) {
+            lines.push('No answer: ' + (p.error || 'request failed').substring(0, 150));
+            return lines.join('\n');
+        }
+        lines.push('Suggested Category: ' + (p.category || '-') + (p.valid_category ? '' : '  (not in category list)'));
+        lines.push('Suggested Subcategory: ' + (p.subcategory || '-'));
+        lines.push('Confidence: ' + p.confidence);
+        if (p.resolution_steps) lines.push(p.resolution_steps);
+        if (p.similar_used && p.similar_used.length) lines.push('Based on: ' + this._links(p.similar_used, similar));
+        return lines.join('\n');
+    },
+
+    // Lists the similar resolved incidents that were sent to the AI (numbers are clickable)
+    _similarBlock: function (similar) {
+        if (!similar || !similar.length) return 'Similar resolved incidents: none found';
+        var self = this;
+        var lines = ['Similar resolved incidents (' + similar.length + '):'];
+        similar.forEach(function (s) {
+            lines.push('- ' + self._link(s.number, s.sys_id) + ' | ' + (s.category || '-') +
+                       (s.subcategory ? ' / ' + s.subcategory : '') + ' | ' + s.short_description);
+        });
+        return lines.join('\n');
+    },
+
+    // Comma-separated clickable links for the incidents a model says it used.
+    // Accepts incident numbers ("INC0100080") or list positions ("5" = [5] in the prompt),
+    // and drops anything that isn't one of the similar incidents we sent.
+    _links: function (refs, similar) {
+        similar = similar || [];
+        var byNumber = {};
+        similar.forEach(function (s) { byNumber[s.number.toUpperCase()] = s; });
+
+        var self = this, seen = {}, out = [];
+        (refs || []).forEach(function (ref) {
+            var r = String(ref || '').trim().toUpperCase().replace(/^\[|\]$/g, '');
+            var s = null;
+            if (byNumber[r]) s = byNumber[r];
+            else if (/^\d{1,2}$/.test(r) && similar[parseInt(r, 10) - 1]) s = similar[parseInt(r, 10) - 1];
+            if (s && !seen[s.number]) {
+                seen[s.number] = true;
+                out.push(self._link(s.number, s.sys_id));
+            }
+        });
+        return out.length ? out.join(', ') : '(none of the listed incidents)';
+    },
+
+    // [code] lets HTML render inside a journal field (needs glide.ui.security.allow_codetag = true)
+    _link: function (number, sysId) {
+        number = String(number || '').replace(/[^A-Za-z0-9]/g, '');   // AI output: keep it safe
+        if (!number) return '';
+        var url = sysId ? 'incident.do?sys_id=' + sysId : 'incident.do?sysparm_query=number=' + number;
+        return '[code]<a href="' + url + '" target="_blank">' + number + '</a>[/code]';
+    },
+
+    type: 'AIOrchestrator'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 17:26:45</sys_created_on>
+        <sys_id>a97a47f197f05b108fc2938de053af41</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>AIOrchestrator</sys_name>
+        <sys_package display_value="AI Incident Assistant" source="x_1109661_ai_inc_0">fc307ead97bc17108fc2938de053af51</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="AI Incident Assistant">fc307ead97bc17108fc2938de053af51</sys_scope>
+        <sys_update_name>sys_script_include_a97a47f197f05b108fc2938de053af41</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 04:36:37</sys_updated_on>
+    </sys_script_include>
+</record_update>
